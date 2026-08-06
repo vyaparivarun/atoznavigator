@@ -1,12 +1,25 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useMotionValue, useSpring, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, useMotionValue, useSpring, useInView, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, ArrowUpRight, Sparkles, TrendingUp, BarChart3, Target, Search,
   FileText, Rocket, Layers, Store, Radio, Megaphone, Boxes, KeyRound, MessageSquare,
   ShieldCheck, ClipboardList, Globe2, Check, Play, ChevronRight, Star, Zap, LineChart,
 } from 'lucide-react';
+
+import ContactModal from '@/components/site/ContactModal';
+import CaseStudies from '@/components/site/CaseStudies';
+import ROICalculator from '@/components/site/ROICalculator';
+import LiveDashboard from '@/components/site/LiveDashboard';
+import Pricing from '@/components/site/Pricing';
+import Resources from '@/components/site/Resources';
+import About from '@/components/site/About';
+import AuditCTA from '@/components/site/AuditCTA';
+import ContactSection from '@/components/site/ContactSection';
+import Footer from '@/components/site/Footer';
+import FloatingCTA from '@/components/site/FloatingCTA';
+import { openContact } from '@/lib/contact';
 
 /* ---------- Animated Counter ---------- */
 function Counter({ to, prefix = '', suffix = '', decimals = 0, duration = 2 }) {
@@ -16,12 +29,11 @@ function Counter({ to, prefix = '', suffix = '', decimals = 0, duration = 2 }) {
   useEffect(() => {
     if (!inView) return;
     const start = performance.now();
-    const from = 0;
     let raf;
     const tick = (now) => {
       const t = Math.min(1, (now - start) / (duration * 1000));
       const eased = 1 - Math.pow(1 - t, 3);
-      setVal(from + (to - from) * eased);
+      setVal(to * eased);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -36,7 +48,7 @@ function Counter({ to, prefix = '', suffix = '', decimals = 0, duration = 2 }) {
   );
 }
 
-/* ---------- Cursor spotlight (subtle) ---------- */
+/* ---------- Cursor spotlight ---------- */
 function CursorSpotlight() {
   const x = useMotionValue(-500);
   const y = useMotionValue(-500);
@@ -51,20 +63,17 @@ function CursorSpotlight() {
     <motion.div
       aria-hidden
       className="pointer-events-none fixed inset-0 z-[1] hidden md:block"
-      style={{
-        background: 'radial-gradient(280px circle at var(--mx) var(--my), rgba(255,153,0,0.10), transparent 60%)',
-      }}
+      style={{ background: 'radial-gradient(280px circle at var(--mx) var(--my), rgba(255,153,0,0.10), transparent 60%)' }}
       ref={(el) => {
         if (!el) return;
-        const unsubX = sx.on('change', (v) => el.style.setProperty('--mx', v + 'px'));
-        const unsubY = sy.on('change', (v) => el.style.setProperty('--my', v + 'px'));
-        el._u = () => { unsubX(); unsubY(); };
+        sx.on('change', (v) => el.style.setProperty('--mx', v + 'px'));
+        sy.on('change', (v) => el.style.setProperty('--my', v + 'px'));
       }}
     />
   );
 }
 
-/* ---------- Scroll progress bar ---------- */
+/* ---------- Scroll progress ---------- */
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.2 });
@@ -76,7 +85,7 @@ function ScrollProgress() {
   );
 }
 
-/* ---------- Floating particles ---------- */
+/* ---------- Particles ---------- */
 function Particles() {
   const dots = Array.from({ length: 24 });
   return (
@@ -111,15 +120,20 @@ function Nav() {
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  const links = ['Services', 'Case Studies', 'Pricing', 'Resources', 'About', 'Contact'];
+  const links = [
+    { label: 'Services', href: '#services' },
+    { label: 'Case Studies', href: '#case-studies' },
+    { label: 'Pricing', href: '#pricing' },
+    { label: 'Resources', href: '#resources' },
+    { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#contact' },
+  ];
   return (
     <motion.header
       initial={{ y: -30, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
-        scrolled ? 'py-3' : 'py-5'
-      }`}
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${scrolled ? 'py-3' : 'py-5'}`}
     >
       <div className="container mx-auto px-6">
         <div className={`flex items-center justify-between rounded-2xl px-4 md:px-6 py-3 transition-all duration-500 ${
@@ -134,16 +148,19 @@ function Nav() {
           </a>
           <nav className="hidden lg:flex items-center gap-1">
             {links.map((l) => (
-              <a key={l} href={`#${l.toLowerCase().replace(' ', '-')}`} className="px-3.5 py-2 text-[13.5px] text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/5">
-                {l}
+              <a key={l.label} href={l.href} className="px-3.5 py-2 text-[13.5px] text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/5">
+                {l.label}
               </a>
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <a href="#audit" className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#FF9900] text-black text-[13.5px] font-semibold px-4 py-2.5 btn-magnetic hover:bg-[#ffad33]">
+            <button
+              onClick={() => openContact('Book a strategy call with a senior Amazon strategist.')}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#FF9900] text-black text-[13.5px] font-semibold px-4 py-2.5 btn-magnetic hover:bg-[#ffad33]"
+            >
               Book Strategy Call
               <ArrowRight className="h-4 w-4" />
-            </a>
+            </button>
             <button onClick={() => setOpen(!open)} className="lg:hidden h-9 w-9 rounded-lg glass flex items-center justify-center" aria-label="Menu">
               <div className="space-y-1">
                 <span className="block h-[1.5px] w-4 bg-white" />
@@ -161,10 +178,16 @@ function Nav() {
               className="lg:hidden mt-2 glass-strong rounded-2xl p-2"
             >
               {links.map((l) => (
-                <a key={l} href={`#${l.toLowerCase().replace(' ', '-')}`} className="block px-4 py-3 text-sm text-white/80 hover:bg-white/5 rounded-lg">
-                  {l}
+                <a key={l.label} onClick={() => setOpen(false)} href={l.href} className="block px-4 py-3 text-sm text-white/80 hover:bg-white/5 rounded-lg">
+                  {l.label}
                 </a>
               ))}
+              <button
+                onClick={() => { setOpen(false); openContact(); }}
+                className="mt-1 w-full text-left px-4 py-3 rounded-lg bg-[#FF9900] text-black font-semibold text-sm"
+              >
+                Book Strategy Call
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -177,7 +200,6 @@ function Nav() {
 function DashboardMock() {
   return (
     <div className="relative w-full">
-      {/* Floating KPI cards */}
       <motion.div
         initial={{ opacity: 0, x: -30, y: 20 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
@@ -233,14 +255,12 @@ function DashboardMock() {
         </div>
       </motion.div>
 
-      {/* Main dashboard */}
       <motion.div
         initial={{ opacity: 0, y: 30, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: 0.5, duration: 1, ease: [0.22, 1, 0.36, 1] }}
         className="relative rounded-[24px] glass-strong p-4 md:p-5 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.06)]"
       >
-        {/* window chrome */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -272,7 +292,6 @@ function DashboardMock() {
           ))}
         </div>
 
-        {/* Chart */}
         <div className="mt-4 rounded-xl bg-white/[0.02] border border-white/5 p-4">
           <div className="flex items-center justify-between">
             <div>
@@ -324,7 +343,6 @@ function DashboardMock() {
           </div>
         </div>
 
-        {/* Keyword rankings */}
         <div className="mt-3 grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-white/[0.02] border border-white/5 p-3">
             <div className="text-[11px] text-white/50 mb-2">Top Keywords</div>
@@ -359,7 +377,6 @@ function DashboardMock() {
         </div>
       </motion.div>
 
-      {/* Glow behind */}
       <div className="absolute -inset-8 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(255,153,0,0.20),transparent_60%)] blur-2xl" />
     </div>
   );
@@ -376,7 +393,6 @@ function Hero() {
 
       <div className="container mx-auto px-6 relative">
         <div className="grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-10 items-center">
-          {/* Left */}
           <div>
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -417,11 +433,14 @@ function Hero() {
               transition={{ delay: 0.5, duration: 0.8 }}
               className="mt-8 md:mt-9 flex flex-wrap items-center gap-3"
             >
-              <a href="#audit" className="group inline-flex items-center gap-2 rounded-2xl bg-[#FF9900] text-black px-5 py-3.5 font-semibold text-[14.5px] btn-magnetic hover:bg-[#ffad33]">
+              <button
+                onClick={() => openContact('I want a free Amazon growth audit.')}
+                className="group inline-flex items-center gap-2 rounded-2xl bg-[#FF9900] text-black px-5 py-3.5 font-semibold text-[14.5px] btn-magnetic hover:bg-[#ffad33]"
+              >
                 Book Free Growth Audit
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </a>
-              <a href="#cases" className="inline-flex items-center gap-2 rounded-2xl glass px-5 py-3.5 font-medium text-[14.5px] hover:bg-white/[0.08] transition">
+              </button>
+              <a href="#case-studies" className="inline-flex items-center gap-2 rounded-2xl glass px-5 py-3.5 font-medium text-[14.5px] hover:bg-white/[0.08] transition">
                 <Play className="h-4 w-4 text-[#FF9900]" />
                 View Success Stories
               </a>
@@ -439,7 +458,6 @@ function Hero() {
             </motion.div>
           </div>
 
-          {/* Right — dashboard */}
           <div className="relative lg:pl-6 mt-4 lg:mt-0">
             <DashboardMock />
           </div>
@@ -465,7 +483,6 @@ function Trust() {
           <p className="text-[11.5px] tracking-[0.22em] text-white/40 uppercase">Trusted by growing brands & backed by</p>
         </div>
 
-        {/* Badges marquee */}
         <div className="relative mt-8 overflow-hidden" style={{ maskImage: 'linear-gradient(90deg, transparent, black 15%, black 85%, transparent)' }}>
           <motion.div
             className="flex gap-8 whitespace-nowrap"
@@ -481,7 +498,6 @@ function Trust() {
           </motion.div>
         </div>
 
-        {/* Stat grid */}
         <div className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-px rounded-3xl overflow-hidden glass">
           {stats.map((s, i) => (
             <motion.div
@@ -504,7 +520,7 @@ function Trust() {
   );
 }
 
-/* ---------- Services grid ---------- */
+/* ---------- Services ---------- */
 function Services() {
   const services = [
     { icon: BarChart3, title: 'Amazon Account Management', desc: 'End-to-end operations, from cataloging to compliance.' },
@@ -556,9 +572,10 @@ function Services() {
           {services.map((s, i) => {
             const Icon = s.icon;
             return (
-              <motion.a
+              <motion.button
+                type="button"
                 key={s.title}
-                href="#"
+                onClick={() => openContact(`Tell me more about your ${s.title} service.`)}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-50px' }}
@@ -569,7 +586,7 @@ function Services() {
                   e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`);
                   e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`);
                 }}
-                className="card-shine group relative rounded-2xl glass p-5 hover:border-white/15 transition-all duration-300"
+                className="card-shine group relative rounded-2xl glass p-5 hover:border-white/15 transition-all duration-300 text-left"
               >
                 <div className="flex items-start justify-between">
                   <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-white/10 to-white/[0.02] border border-white/10 flex items-center justify-center group-hover:from-[#FF9900]/25 group-hover:to-[#FF6A00]/5 transition">
@@ -580,7 +597,7 @@ function Services() {
                 <div className="mt-5 font-semibold text-[15.5px] tracking-tight">{s.title}</div>
                 <div className="mt-1.5 text-[13.5px] text-white/50 leading-relaxed">{s.desc}</div>
                 <div className="absolute inset-x-4 -bottom-px h-px bg-gradient-to-r from-transparent via-[#FF9900]/60 to-transparent opacity-0 group-hover:opacity-100 transition" />
-              </motion.a>
+              </motion.button>
             );
           })}
         </div>
@@ -595,34 +612,16 @@ function Services() {
               Ready to see what your Amazon account is really capable of?
             </div>
           </div>
-          <a href="#audit" className="inline-flex items-center gap-2 rounded-2xl bg-[#FF9900] text-black px-5 py-3.5 font-semibold text-[14.5px] btn-magnetic hover:bg-[#ffad33] shrink-0">
+          <button
+            onClick={() => openContact('I want a free Amazon growth audit.')}
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#FF9900] text-black px-5 py-3.5 font-semibold text-[14.5px] btn-magnetic hover:bg-[#ffad33] shrink-0"
+          >
             Book Free Growth Audit
             <ArrowRight className="h-4 w-4" />
-          </a>
+          </button>
         </div>
       </div>
     </section>
-  );
-}
-
-/* ---------- Simple footer stub for Phase 1 ---------- */
-function FooterStub() {
-  return (
-    <footer className="border-t border-white/5 py-10">
-      <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[12.5px] text-white/40">
-        <div className="flex items-center gap-2">
-          <div className="h-6 w-6 rounded-md bg-gradient-to-br from-[#FF9900] to-[#FF6A00] flex items-center justify-center">
-            <Sparkles className="h-3 w-3 text-black" strokeWidth={2.5}/>
-          </div>
-          <span>© {new Date().getFullYear()} Ascend Marketplace · Amazon Growth, Engineered.</span>
-        </div>
-        <div className="flex items-center gap-5">
-          <a href="#" className="hover:text-white transition">Privacy</a>
-          <a href="#" className="hover:text-white transition">Terms</a>
-          <a href="#audit" className="hover:text-white transition">Contact</a>
-        </div>
-      </div>
-    </footer>
   );
 }
 
@@ -636,7 +635,18 @@ function App() {
       <Hero />
       <Trust />
       <Services />
-      <FooterStub />
+      <CaseStudies />
+      <ROICalculator />
+      <LiveDashboard />
+      <Pricing />
+      <Resources />
+      <About />
+      <AuditCTA />
+      <ContactSection />
+      <Footer />
+
+      <ContactModal />
+      <FloatingCTA />
     </main>
   );
 }
